@@ -1,0 +1,22 @@
+#!/bin/sh
+# ai-law — Print an anchored [ANCHOR] quote from a project law/spec document (POSIX sh)
+# Usage: ai-law <ANCHOR> [context-lines=4] [file]
+set -eu
+
+if [ $# -lt 1 ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
+    echo "Usage: ai-law <ANCHOR> [context-lines=4] [law-file]" >&2
+    [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ] && exit 0 || exit 2
+fi
+
+ANCHOR="$1"
+CTX="${2:-4}"
+META="${AI_META_DIR:-.ai}"
+FILE="${3:-${CLAUDE_PROJECT_DIR:-$PWD}/$META/main.md}"
+
+[ -f "$FILE" ] || { echo "ai-law: law file not found: $FILE" >&2; exit 1; }
+
+if command -v rg >/dev/null 2>&1; then
+    rg -n -C "$CTX" -F "[$ANCHOR]" "$FILE"
+else
+    grep -n -C "$CTX" -F "[$ANCHOR]" "$FILE"
+fi

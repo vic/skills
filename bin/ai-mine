@@ -1,0 +1,25 @@
+#!/bin/sh
+# ai-mine — Search past session transcripts for this project before re-solving (POSIX sh)
+# Usage: ai-mine '<pattern>' [max-matches]
+set -eu
+
+if [ $# -lt 1 ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
+    echo "Usage: ai-mine '<regex-pattern>' [max-matches=10]" >&2
+    [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ] && exit 0 || exit 2
+fi
+
+PAT="$1"
+MAX="${2:-10}"
+KEY=$(pwd | sed 's|/|-|g')
+DIR="${AI_TRANSCRIPTS_DIR:-$HOME/.claude/projects/$KEY}"
+
+if [ ! -d "$DIR" ]; then
+    echo "ai-mine: no transcript directory at $DIR" >&2
+    exit 1
+fi
+
+if command -v rg >/dev/null 2>&1; then
+    rg -n -m "$MAX" "$PAT" "$DIR"/*.jsonl 2>/dev/null | head -n "$MAX" || echo "ai-mine: 0 matches for '$PAT'"
+else
+    grep -En -m "$MAX" "$PAT" "$DIR"/*.jsonl 2>/dev/null | head -n "$MAX" || echo "ai-mine: 0 matches for '$PAT'"
+fi

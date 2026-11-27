@@ -1,0 +1,43 @@
+#!/bin/sh
+# ai-gc — Safe cache & runtime janitor for agent ledgers and probe artifacts (POSIX sh)
+# Usage: ai-gc [--days 30] [--dry-run]
+set -eu
+
+DAYS=30
+DRY=0
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        -h|--help)
+            cat <<'EOF'
+Usage: ai-gc [--days 30] [--dry-run]
+
+Prunes old bash-*.jsonl ledger files under ${XDG_CACHE_HOME:-~/.cache}/claude-ledger/
+and lists runtime jj workspace directories under ${XDG_RUNTIME_DIR:-/tmp}/jj-ws/ for manual audit.
+Never deletes active repositories or workspaces automatically.
+EOF
+            exit 0
+            ;;
+        --days) DAYS="$2"; shift 2 ;;
+        --dry-run) DRY=1; shift ;;
+        *) echo "ai-gc: unknown arg: $1" >&2; exit 2 ;;
+    esac
+done
+
+LEDGER_BASE="${XDG_CACHE_HOME:-$HOME/.cache}/claude-ledger"
+if [ -d "$LEDGER_BASE" ]; then
+    if [ "$DRY" -eq 1 ]; then
+        echo "DRY-RUN: would delete ledger files older than ${DAYS}d:"
+        find "$LEDGER_BASE" -type f -name 'bash-*.jsonl' -mtime "+$DAYS" 2>/dev/null || true
+    else
+        find "$LEDGER_BASE" -type f -name 'bash-*.jsonl' -mtime "+$DAYS" -delete 2>/dev/null || true
+        echo "Pruned ledger files older than ${DAYS}d under $LEDGER_BASE"
+    fi
+fi
+
+WS_BASE="${XDG_RUNTIME_DIR:-/tmp}/jj-ws"
+if [ -d "$WS_BASE" ]; then
+    echo "Runtime jj-ws directories (audit with jj workspace list before removing):"
+    find "$WS_BASE" -mindepth 2 -maxdepth 2 -type d 2>/dev/null | sort || true
+fi
+exit 0

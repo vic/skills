@@ -1,0 +1,25 @@
+#!/bin/sh
+# ai-run — Capped runner (ulimit -v + timeout + nice) printing CMD, EXIT, WALL (POSIX sh)
+# Usage: ai-run <timeout-secs> <cmd...>
+# Note: Do NOT use for ASan binaries (~15 TB VA reserve) or clean quiet-host wall benchmarks.
+set -eu
+
+if [ $# -lt 2 ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
+    echo "Usage: ai-run <timeout-secs> <cmd...>  (env: AI_MEM_KB=8388608, AI_NICE=10)" >&2
+    [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ] && exit 0 || exit 2
+fi
+
+TOUT="$1"; shift
+MEM_KB="${AI_MEM_KB:-8388608}"
+NICE_LVL="${AI_NICE:-10}"
+
+T0=$(date +%s)
+printf 'CMD: %s\n' "$*"
+if (ulimit -v "$MEM_KB" 2>/dev/null || true; exec timeout "$TOUT" nice -n "$NICE_LVL" "$@"); then
+    RC=0
+else
+    RC=$?
+fi
+T1=$(date +%s)
+printf 'EXIT: %d  WALL: %ds\n' "$RC" "$((T1 - T0))"
+exit "$RC"

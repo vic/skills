@@ -1,0 +1,25 @@
+#!/bin/sh
+# ai-recall — Search the local command output ledger before re-running expensive commands (POSIX sh)
+# Usage: ai-recall '<pattern>' [max-matches]
+set -eu
+
+if [ $# -lt 1 ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
+    echo "Usage: ai-recall '<regex-pattern>' [max-matches=5]" >&2
+    [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ] && exit 0 || exit 2
+fi
+
+PAT="$1"
+MAX="${2:-5}"
+KEY=$(pwd | sed 's|/|_|g')
+DIR="${AI_LEDGER_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/claude-ledger/$KEY}"
+
+if [ ! -d "$DIR" ]; then
+    echo "ai-recall: no ledger directory at $DIR" >&2
+    exit 1
+fi
+
+if command -v rg >/dev/null 2>&1; then
+    rg -n -m "$MAX" "$PAT" "$DIR"/bash-*.jsonl 2>/dev/null | head -n "$MAX" || echo "ai-recall: 0 matches for '$PAT'"
+else
+    grep -En -m "$MAX" "$PAT" "$DIR"/bash-*.jsonl 2>/dev/null | head -n "$MAX" || echo "ai-recall: 0 matches for '$PAT'"
+fi
