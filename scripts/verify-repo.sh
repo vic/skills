@@ -12,13 +12,23 @@ FAILS=0
 fail() { printf 'FAIL: %s\n' "$1" >&2; FAILS=$((FAILS + 1)); }
 pass() { printf 'PASS: %s\n' "$1"; }
 
-# 1. Leak scan across all tracked/publishable files (excluding .jj, .git, vic, verify-repo.sh itself)
-LEAK_RE='(~/hk|/home/vic|/Users/vic|192\.168\.|aegis\.gastown|den-ag-design|vic-headless|vic-ws|stigi|tupu|gebed|libtupu|bench-tree|whole\.dl|frodo|vini|sysinit|\bsnx\b|\bsrs\b|\bdnet\b|\bned\.run\b)'
-LEAK_HITS=$(find "$ROOT" -type f \
-    -not -path '*/.jj/*' \
-    -not -path '*/.git/*' \
-    -not -path '*/vic/*' \
-    -not -path '*/result*' \
+# 1. Leak scan across all tracked/publishable files (relative to ROOT so /home/<user> never triggers ./vic/*)
+LEAK_RE='(~/hk|/home/vic|/Users/vic|192\.168\.|aegis\.gastown|den-ag-design|den-hoag|vic-headless|vic-ws|stigi|tupu|libtupu|bench-tree|whole\.dl|frodo|vini|sysinit|(^|[^[:alnum:]_])(snx|srs|dnet|sini)([^[:alnum:]_]|$)|ned\.run)'
+SCANNED_CNT=$(cd "$ROOT" && find . -type f \
+    -not -path './.jj/*' \
+    -not -path './.git/*' \
+    -not -path './vic/*' \
+    -not -path './result*' \
+    -not -name 'verify-repo.sh' \
+    -not -name 'flake.lock' | wc -l | tr -d ' ')
+if [ "$SCANNED_CNT" -lt 1 ]; then
+    fail "armed file-scan control FAILED (0 files scanned)"
+fi
+LEAK_HITS=$(cd "$ROOT" && find . -type f \
+    -not -path './.jj/*' \
+    -not -path './.git/*' \
+    -not -path './vic/*' \
+    -not -path './result*' \
     -not -name 'verify-repo.sh' \
     -not -name 'flake.lock' \
     -exec grep -Eni "$LEAK_RE" {} + 2>/dev/null || true)
@@ -29,10 +39,10 @@ if ! printf '%s\n' '/home/vic/hk/stigi' | grep -Eqi "$LEAK_RE"; then
 fi
 
 if [ -n "$LEAK_HITS" ]; then
-    fail "personal/local/project leak(s) detected:"
-    printf '%s\n' "$LEAK_HITS" | head -n 30 >&2
+    fail "personal/local/project leak(s) detected (scanned $SCANNED_CNT files):"
+    printf '%s\n' "$LEAK_HITS" | head -n 40 >&2
 else
-    pass "zero personal/local/project leaks (armed control verified)"
+    pass "zero personal/local/project leaks across $SCANNED_CNT files (armed controls verified)"
 fi
 
 # 2. Skill YAML frontmatter check
