@@ -1,0 +1,7 @@
+.envrc
+.direnv
+vic
+result
+result-*
+*.swp
+.DS_Store
