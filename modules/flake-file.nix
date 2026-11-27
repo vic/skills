@@ -1,20 +1,19 @@
-# Declares the flake's sole inputs and metadata for github:denful/flake-file generation.
+# Declares the flake's minimal inputs and metadata for github:denful/flake-file generation.
 { yen, ... }:
 {
   yen.aspects.flake-file-inputs = {
-    at = yen.kinds.fleet;
+    at = yen.root;
     flake-file = {
       description = "Reusable, verified agentic engineering skills, tiered agents, guardrail hooks, and Yen kits";
       outputs = ''
         inputs:
-        inputs.yen.lib.mkFlake {
+        inputs.yen.mkFlake {
           inherit inputs;
           inherit (inputs.nixpkgs) lib;
-        } (inputs.import-tree ./modules)
+        } ./modules
       '';
       inputs = {
         flake-file.url = "github:denful/flake-file";
-        import-tree.url = "github:denful/import-tree";
         llm-agents = {
           url = "github:numtide/llm-agents.nix";
           inputs.nixpkgs.follows = "nixpkgs";

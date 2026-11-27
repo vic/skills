@@ -72,24 +72,23 @@ let
       pkgs,
     }:
     {
-      programs.claude-code =
-        {
-          enable = enableClaude;
-          skills = skillsBattery.toByName skillRecs;
-          agents = agentsBattery.toByName agentRecs;
-          rules = readRules defaultRules;
-          settings =
-            if enableHooks then
-              {
-                hooks = hooksBattery.buildHooks {
-                  hooksDir = hooksRoot;
-                  inherit metaDir contextWindow;
-                };
-              }
-            else
-              { };
-        }
-        // (if installMemory then { context = memoryRoot + "/CLAUDE.md"; } else { });
+      programs.claude-code = {
+        enable = enableClaude;
+        skills = skillsBattery.toByName skillRecs;
+        agents = agentsBattery.toByName agentRecs;
+        rules = readRules defaultRules;
+        settings =
+          if enableHooks then
+            {
+              hooks = hooksBattery.buildHooks {
+                hooksDir = hooksRoot;
+                inherit metaDir contextWindow;
+              };
+            }
+          else
+            { };
+      }
+      // (if installMemory then { context = memoryRoot + "/CLAUDE.md"; } else { });
       home.file =
         (if installMemory then { ".claude/RTK.md".source = memoryRoot + "/RTK.md"; } else { })
         // (if enableAntigravity then mkAgyFiles skillRecs agentRecs else { });

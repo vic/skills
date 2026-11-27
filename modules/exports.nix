@@ -61,7 +61,7 @@ let
 in
 {
   yen.aspects.exports = {
-    at = yen.kinds.fleet;
+    at = yen.root;
     out = {
       lib = skillsLib // {
         llmAgents = inputs.llm-agents.packages;

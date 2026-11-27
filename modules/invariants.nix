@@ -1,14 +1,19 @@
-# Lean-4-certifiable Yen Datalog invariants over user assemblies and kit memberships.
+# Pure-Nix Yen Datalog invariants over user assemblies and kit memberships (zero string tags!).
 { yen, ... }:
 let
   inherit (yen.facts)
     user
     parent
     has
-    lt
     ;
 in
 {
+  imports = [
+    ../lib/kits/skills-pack.nix
+    ../lib/kits/harness-claude.nix
+    ../lib/kits/harness-antigravity.nix
+  ];
+
   # A minimal-profile user must never receive the Antigravity mirror harness.
   yen.invariants.minimal-user-no-antigravity =
     { M, U }:
@@ -16,8 +21,8 @@ in
       bad = U;
       pos = [
         (parent M U)
-        (user.profile U "minimal")
-        (has yen.kit.ai-harness-antigravity.aspects.user M)
+        (user.profile U yen.profile.minimal)
+        (has yen.kits.ai-harness-antigravity.roles.user M)
       ];
     };
 
@@ -36,10 +41,10 @@ in
       pos = [
         (parent A U)
         (parent B U)
-        (has yen.kit.ai-skills.aspects.user A)
-        (has yen.kit.ai-skills.aspects.user B)
-        (lt A B)
+        (has yen.kits.ai-skills.roles.user A)
+        (has yen.kits.ai-skills.roles.user B)
       ];
+      when = [ (A.lt B) ];
     };
 
   # No user receives duplicate Claude Code harness renderers.
@@ -57,9 +62,9 @@ in
       pos = [
         (parent A U)
         (parent B U)
-        (has yen.kit.ai-harness-claude.aspects.user A)
-        (has yen.kit.ai-harness-claude.aspects.user B)
-        (lt A B)
+        (has yen.kits.ai-harness-claude.roles.user A)
+        (has yen.kits.ai-harness-claude.roles.user B)
       ];
+      when = [ (A.lt B) ];
     };
 }

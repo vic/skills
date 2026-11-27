@@ -12,17 +12,11 @@ let
 
   trim =
     s:
-    (m: if m == null then "" else b.elemAt m 0) (
-      b.match "[[:space:]]*(.*[^[:space:]])[[:space:]]*" s
-    );
+    (m: if m == null then "" else b.elemAt m 0) (b.match "[[:space:]]*(.*[^[:space:]])[[:space:]]*" s);
 
-  splitCsv =
-    s:
-    b.filter (x: x != "") (map trim (b.filter b.isString (b.split "," s)));
+  splitCsv = s: b.filter (x: x != "") (map trim (b.filter b.isString (b.split "," s)));
 
-  dedupe =
-    xs:
-    b.foldl' (acc: x: if b.elem x acc then acc else acc ++ [ x ]) [ ] xs;
+  dedupe = xs: b.foldl' (acc: x: if b.elem x acc then acc else acc ++ [ x ]) [ ] xs;
 
   joinCsv = xs: b.concatStringsSep ", " xs;
 
@@ -36,7 +30,9 @@ let
         "${pfx}${joinCsv (dedupe (extras ++ splitCsv (b.substring n (b.stringLength line - n) line)))}"
       else
         line
-    ) "${key}: " (b.stringLength "${key}: ");
+    )
+      "${key}: "
+      (b.stringLength "${key}: ");
 
   renameLine =
     prefix: line:
@@ -55,24 +51,16 @@ let
       contractText ? "",
     }:
     raw:
-    (
-      body: if contractText == "" then body else "${body}\n\n${contractText}"
-    ) (
+    (body: if contractText == "" then body else "${body}\n\n${contractText}") (
       b.concatStringsSep "\n" (
         map (
-          l:
-          patchHeaderLine "skills" extraSkills (
-            patchHeaderLine "tools" extraTools (renameLine prefix l)
-          )
+          l: patchHeaderLine "skills" extraSkills (patchHeaderLine "tools" extraTools (renameLine prefix l))
         ) (b.filter b.isString (b.split "\n" raw))
       )
     );
 
   loadContracts =
-    root: names:
-    b.concatStringsSep "\n\n" (
-      map (n: b.readFile (root + "/_contracts/${n}.md")) names
-    );
+    root: names: b.concatStringsSep "\n\n" (map (n: b.readFile (root + "/_contracts/${n}.md")) names);
 
   discoverTier =
     root: tier:
@@ -86,13 +74,11 @@ let
           inherit tier;
           path = dir + "/${f}";
           raw = b.readFile (dir + "/${f}");
-        }) (
-          b.filter (
-            n: entries.${n} == "regular" && b.match ".*\\.md$" n != null
-          ) (b.attrNames entries)
-        )
-      ) (if b.pathExists dir then b.readDir dir else { })
-    ) (root + "/${tier}");
+        }) (b.filter (n: entries.${n} == "regular" && b.match ".*\\.md$" n != null) (b.attrNames entries))
+      )
+        (if b.pathExists dir then b.readDir dir else { })
+    )
+      (root + "/${tier}");
 
   selectAgents =
     {
@@ -112,7 +98,7 @@ let
       map (a: {
         type = "agent";
         name = "${prefix}${a.name}";
-        tier = a.tier;
+        inherit (a) tier;
         text = transformAgent {
           inherit
             prefix
@@ -122,19 +108,23 @@ let
             ;
         } a.raw;
       }) (b.concatLists (map (discoverTier root) tiers))
-    ) (loadContracts root contracts);
+    )
+      (loadContracts root contracts);
 
   toByName =
     records:
     b.listToAttrs (
       map (r: {
-        name = r.name;
+        inherit (r) name;
         value = r.text;
       }) records
     );
 
   extractAgents =
-    raw: b.filter (e: (e.type or null) == "agent") (b.concatLists (map (e: if b.isList e then e else [ e ]) raw));
+    raw:
+    b.filter (e: (e.type or null) == "agent") (
+      b.concatLists (map (e: if b.isList e then e else [ e ]) raw)
+    );
 in
 {
   inherit

@@ -1,16 +1,15 @@
-# Reference Yen assembly proving `ai-full-stack` bundle composition, typed interfaces,
-# ranked Claude settings layering, and dual Claude + Antigravity harness projection.
+# Reference Yen assembly proving `ai-full-stack` bundle composition via native `parts`,
+# ranked Claude settings layering (`reduce.layers`), and dual Claude + Antigravity projection.
 { yen, ... }:
 {
   imports = [ ../lib/kits/full-stack.nix ];
 
   yen.user.reference = {
-    profile = "full";
+    profile = yen.profile.full;
   };
 
-  yen.assembly.reference-stack = {
-    kit = yen.kit.ai-full-stack;
-    roles.user = {
+  yen.assemblies.reference-stack = yen.kits.ai-full-stack {
+    user = {
       at = yen.user.reference;
       settings = {
         prefix = "ai-";

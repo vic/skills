@@ -1,13 +1,7 @@
 # Yen kit: `ai-rules-tools` — reusable rules, memory templates (CLAUDE.md / RTK.md), and CLI utilities.
-{ yen, ... }:
+{ types, ... }:
 let
   b = builtins;
-  inherit (yen.lib) all same bool;
-  kit = yen.kit.ai-rules-tools;
-  isUser = all [
-    yen.kinds.member
-    (s: same (s.kit or null) kit && s.role == "user")
-  ];
   optList = cond: val: if cond then [ val ] else [ ];
   ruleRec = name: {
     type = "rule";
@@ -31,29 +25,13 @@ let
     };
 in
 {
-  yen.kit.ai-rules-tools = {
-    roles.user.interface = {
-      enableProcessSafety = {
-        type = bool;
-        default = true;
-      };
-      enableNixEval = {
-        type = bool;
-        default = true;
-      };
-      enableCoreSkillsRule = {
-        type = bool;
-        default = true;
-      };
-      installMemoryTemplates = {
-        type = bool;
-        default = true;
-      };
+  yen.kits.ai-rules-tools.roles.user = {
+    settings = {
+      enableProcessSafety = types.opt types.bool true;
+      enableNixEval = types.opt types.bool true;
+      enableCoreSkillsRule = types.opt types.bool true;
+      installMemoryTemplates = types.opt types.bool true;
     };
-  };
-
-  yen.kit.ai-rules-tools.aspects.user = {
-    at = isUser;
-    agent-ext = { member, ... }: mkRecords member.settings;
+    agent-ext = { settings, ... }: mkRecords settings;
   };
 }

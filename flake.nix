@@ -5,14 +5,13 @@
 
   outputs =
     inputs:
-    inputs.yen.lib.mkFlake {
+    inputs.yen.mkFlake {
       inherit inputs;
       inherit (inputs.nixpkgs) lib;
-    } (inputs.import-tree ./modules);
+    } ./modules;
 
   inputs = {
     flake-file.url = "github:denful/flake-file";
-    import-tree.url = "github:denful/import-tree";
     llm-agents = {
       url = "github:numtide/llm-agents.nix";
       inputs.nixpkgs.follows = "nixpkgs";

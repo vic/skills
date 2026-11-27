@@ -21,45 +21,44 @@ let
       b.filter (x: x != null) (map normalizeLine (b.filter b.isString (b.split "\n" text)))
     );
 
-  flattenRecords =
-    xs: b.concatLists (map (e: if b.isList e then e else [ e ]) xs);
+  flattenRecords = xs: b.concatLists (map (e: if b.isList e then e else [ e ]) xs);
 
   byType = t: records: b.filter (r: (r.type or null) == t) records;
 
-  renderRecords =
-    records:
-    {
-      home.file =
-        (b.listToAttrs (
-          map (s: {
-            name = ".gemini/skills/${s.name}";
-            value = {
-              source = s.path;
-            };
-          }) (byType "skill" records)
-        ))
-        // (b.listToAttrs (
-          map (a: {
-            name = ".gemini/agents/${a.name}.md";
-            value = {
-              text = toAgyAgent a.text;
-            };
-          }) (byType "agent" records)
-        ))
-        // (b.listToAttrs (
-          map (r: {
-            name = ".gemini/rules/${r.name}.md";
-            value = {
-              text = r.text;
-            };
-          }) (byType "rule" records)
-        ));
-    };
+  renderRecords = records: {
+    home.file =
+      (b.listToAttrs (
+        map (s: {
+          name = ".gemini/skills/${s.name}";
+          value = {
+            source = s.path;
+          };
+        }) (byType "skill" records)
+      ))
+      // (b.listToAttrs (
+        map (a: {
+          name = ".gemini/agents/${a.name}.md";
+          value = {
+            text = toAgyAgent a.text;
+          };
+        }) (byType "agent" records)
+      ))
+      // (b.listToAttrs (
+        map (r: {
+          name = ".gemini/rules/${r.name}.md";
+          value = {
+            inherit (r) text;
+          };
+        }) (byType "rule" records)
+      ));
+  };
+
+  sinkName = ref: if b.isAttrs ref.__sink then ref.__sink.name else ref.__sink;
 
   renderAntigravity =
     { from }:
     { sinks, ... }:
-    renderRecords (flattenRecords sinks.${from.__sink});
+    renderRecords (flattenRecords sinks.${sinkName from});
 in
 {
   inherit toAgyAgent renderAntigravity;

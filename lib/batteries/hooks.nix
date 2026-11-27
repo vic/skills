@@ -99,9 +99,9 @@ let
     // (optEvent "SubagentStart" (
       optList enableSubagentBrief (
         mkEntry null (
-          mkCmd (
-            if skillsSourceNote == "" then { } else { AI_SKILLS_SOURCE_NOTE = skillsSourceNote; }
-          ) (hooksDir + "/subagent-brief.sh")
+          mkCmd (if skillsSourceNote == "" then { } else { AI_SKILLS_SOURCE_NOTE = skillsSourceNote; }) (
+            hooksDir + "/subagent-brief.sh"
+          )
         )
       )
     ))

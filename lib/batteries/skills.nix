@@ -6,8 +6,7 @@ let
   listPackDirs =
     root:
     (
-      entries:
-      b.filter (n: entries.${n} == "directory" && b.substring 0 1 n != "_") (b.attrNames entries)
+      entries: b.filter (n: entries.${n} == "directory" && b.substring 0 1 n != "_") (b.attrNames entries)
     )
       (b.readDir root);
 
@@ -17,13 +16,21 @@ let
       dir:
       (
         entries:
-        map (name: {
-          type = "skill";
-          inherit name pack;
-          path = dir + "/${name}";
-        }) (b.filter (n: entries.${n} == "directory" && b.pathExists (dir + "/${n}/SKILL.md")) (b.attrNames entries))
-      ) (b.readDir dir)
-    ) (root + "/${pack}");
+        map
+          (name: {
+            type = "skill";
+            inherit name pack;
+            path = dir + "/${name}";
+          })
+          (
+            b.filter (n: entries.${n} == "directory" && b.pathExists (dir + "/${n}/SKILL.md")) (
+              b.attrNames entries
+            )
+          )
+      )
+        (b.readDir dir)
+    )
+      (root + "/${pack}");
 
   discoverAll =
     root: packs:
@@ -33,14 +40,13 @@ let
     {
       exclude ? [ ],
     }:
-    records:
-    b.filter (r: !(b.elem r.name exclude)) records;
+    records: b.filter (r: !(b.elem r.name exclude)) records;
 
   toByName =
     records:
     b.listToAttrs (
       map (r: {
-        name = r.name;
+        inherit (r) name;
         value = r.path;
       }) records
     );
@@ -55,7 +61,10 @@ let
     );
 
   extractSkills =
-    raw: b.filter (e: (e.type or null) == "skill") (b.concatLists (map (e: if b.isList e then e else [ e ]) raw));
+    raw:
+    b.filter (e: (e.type or null) == "skill") (
+      b.concatLists (map (e: if b.isList e then e else [ e ]) raw)
+    );
 in
 {
   inherit
@@ -98,5 +107,6 @@ in
             }) skills
           );
         }
-    ) (extractSkills sinks.${from.__sink});
+    )
+      (extractSkills sinks.${from.__sink});
 }
