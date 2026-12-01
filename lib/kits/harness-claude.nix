@@ -1,11 +1,11 @@
 # Yen kit: `ai-harness-claude` — renders the user's `agent-ext` pool into `programs.claude-code` Home Manager config.
-{ yen, types, ... }:
+{ yen, ... }:
 let
   claudeBattery = import ../batteries/claude.nix;
 in
 {
   yen.kits.ai-harness-claude.roles.user = {
-    settings.enable = types.opt types.bool true;
+    settings.enable = yen.types.opt yen.types.bool true;
     homeManager =
       { settings, sinks, ... }:
       claudeBattery.renderAgentExt {

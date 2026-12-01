@@ -1,6 +1,6 @@
 # Yen bundle kit: `ai-full-stack` — composes skills, tiered agents, guardrail hooks, rules,
 # Claude Code harness, and Antigravity harness into ONE reusable assembly via native `parts`.
-{ yen, types, ... }:
+{ yen, ... }:
 let
   allPacks = [
     "core"
@@ -28,17 +28,17 @@ in
 
   yen.kits.ai-full-stack = {
     roles.user.settings = {
-      packs = types.opt (types.listOf types.str) allPacks;
-      exclude = types.opt (types.listOf types.str) [ ];
-      tiers = types.opt (types.listOf types.str) allTiers;
-      prefix = types.opt types.str "ai-";
-      extraTools = types.opt (types.listOf types.str) [ ];
-      extraSkills = types.opt (types.listOf types.str) [ ];
-      metaDir = types.opt types.str ".ai";
-      contextWindow = types.opt types.int 200000;
-      enableEvidenceGate = types.opt types.bool true;
-      enableClaude = types.opt types.bool true;
-      enableAntigravity = types.opt types.bool true;
+      packs = yen.types.opt (yen.types.listOf yen.types.str) allPacks;
+      exclude = yen.types.opt (yen.types.listOf yen.types.str) [ ];
+      tiers = yen.types.opt (yen.types.listOf yen.types.str) allTiers;
+      prefix = yen.types.opt yen.types.str "ai-";
+      extraTools = yen.types.opt (yen.types.listOf yen.types.str) [ ];
+      extraSkills = yen.types.opt (yen.types.listOf yen.types.str) [ ];
+      metaDir = yen.types.opt yen.types.str ".ai";
+      contextWindow = yen.types.opt yen.types.int 200000;
+      enableEvidenceGate = yen.types.opt yen.types.bool true;
+      enableClaude = yen.types.opt yen.types.bool true;
+      enableAntigravity = yen.types.opt yen.types.bool true;
     };
 
     parts =

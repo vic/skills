@@ -1,11 +1,11 @@
 # Yen kit: `ai-harness-antigravity` — mirrors the user's `agent-ext` pool into ~/.gemini/ & Antigravity CLI.
-{ yen, types, ... }:
+{ yen, ... }:
 let
   agyBattery = import ../batteries/antigravity.nix;
 in
 {
   yen.kits.ai-harness-antigravity.roles.user = {
-    settings.enable = types.opt types.bool true;
+    settings.enable = yen.types.opt yen.types.bool true;
     homeManager =
       { settings, sinks, ... }:
       if settings.enable then

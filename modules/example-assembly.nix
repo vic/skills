@@ -1,5 +1,5 @@
 # Reference Yen assembly proving `ai-full-stack` bundle composition via native `parts`,
-# ranked Claude settings layering (`reduce.layers`), and dual Claude + Antigravity projection.
+# ranked Claude settings layering (`yen.reduce.layers`), and dual Claude + Antigravity projection.
 { yen, ... }:
 {
   imports = [ ../lib/kits/full-stack.nix ];

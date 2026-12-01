@@ -70,21 +70,6 @@
         "type": "github"
       }
     },
-    "import-tree": {
-      "locked": {
-        "lastModified": 1788467110,
-        "narHash": "sha256-ljEMTXP/rH0tOvDzc9gzwww6KcHRPRnEHzd9lK48V7s=",
-        "owner": "denful",
-        "repo": "import-tree",
-        "rev": "eb1b52eaecc57f7c136d07ae8a93e724dfecac46",
-        "type": "github"
-      },
-      "original": {
-        "owner": "denful",
-        "repo": "import-tree",
-        "type": "github"
-      }
-    },
     "llm-agents": {
       "inputs": {
         "bun2nix": "bun2nix",
@@ -128,7 +113,6 @@
     "root": {
       "inputs": {
         "flake-file": "flake-file",
-        "import-tree": "import-tree",
         "llm-agents": "llm-agents",
         "nixpkgs": "nixpkgs",
         "yen": "yen"
@@ -172,11 +156,11 @@
     },
     "yen": {
       "locked": {
-        "lastModified": 1794191444,
-        "narHash": "sha256-UEfwBosL9rVlryuqKd7IlJKUJA546sMTTaxV3vhX594=",
+        "lastModified": 1796081347,
+        "narHash": "sha256-H+vpAas+M0sR6iVCF2h7kXo4a9fkvVrNeqJN4GCFDWM=",
         "owner": "vic",
         "repo": "yen",
-        "rev": "b2a64e9246b7861c07afd18bfe9adb43530a770a",
+        "rev": "509442d94c422b291aa031b748f8e732c4e24c67",
         "type": "github"
       },
       "original": {

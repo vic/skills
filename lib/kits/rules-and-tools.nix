@@ -1,5 +1,5 @@
 # Yen kit: `ai-rules-tools` — reusable rules, memory templates (CLAUDE.md / RTK.md), and CLI utilities.
-{ types, ... }:
+{ yen, ... }:
 let
   b = builtins;
   optList = cond: val: if cond then [ val ] else [ ];
@@ -27,10 +27,10 @@ in
 {
   yen.kits.ai-rules-tools.roles.user = {
     settings = {
-      enableProcessSafety = types.opt types.bool true;
-      enableNixEval = types.opt types.bool true;
-      enableCoreSkillsRule = types.opt types.bool true;
-      installMemoryTemplates = types.opt types.bool true;
+      enableProcessSafety = yen.types.opt yen.types.bool true;
+      enableNixEval = yen.types.opt yen.types.bool true;
+      enableCoreSkillsRule = yen.types.opt yen.types.bool true;
+      installMemoryTemplates = yen.types.opt yen.types.bool true;
     };
     agent-ext = { settings, ... }: mkRecords settings;
   };

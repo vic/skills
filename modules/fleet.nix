@@ -1,8 +1,6 @@
 # Root fleet topology for the `skills` flake: ref-typed profile kind, user sinks, and flake-file wiring.
 {
   yen,
-  types,
-  reduce,
   lib,
   inputs,
   ...
@@ -45,18 +43,18 @@ in
   yen.kinds.root = {
     spawns.user = _: yen.user;
     sinks.flake-file = {
-      reduce = reduce.merge;
+      reduce = yen.reduce.merge;
       into.out = flakeFileOut;
     };
   };
 
   yen.kinds.user = {
-    fields.profile = types.opt yen.kinds.profile yen.profile.standard;
+    fields.profile = yen.types.opt yen.kinds.profile yen.profile.standard;
     sinks = {
-      agent-ext.reduce = reduce.list;
-      claude.reduce = reduce.layers;
+      agent-ext.reduce = yen.reduce.list;
+      claude.reduce = yen.reduce.layers;
       homeManager = {
-        reduce = reduce.merge;
+        reduce = yen.reduce.merge;
         into.out =
           { user, homeManager, ... }:
           {
