@@ -1,9 +1,8 @@
-# Pure-Nix Yen Datalog invariants over user assemblies and kit memberships (zero string tags!).
+# Pure-Nix Yen Datalog invariants over user assemblies and kit roles (zero `_member` scopes, zero string tags!).
 { yen, ... }:
 let
   inherit (yen.facts)
     user
-    parent
     has
     ;
 in
@@ -16,55 +15,28 @@ in
 
   # A minimal-profile user must never receive the Antigravity mirror harness.
   yen.invariants.minimal-user-no-antigravity =
-    { M, U }:
+    { U }:
     {
+      message = "minimal-profile user cannot receive the Antigravity mirror harness (`ai-harness-antigravity`)";
       bad = U;
       pos = [
-        (parent M U)
         (user.profile U yen.profile.minimal)
-        (has yen.kits.ai-harness-antigravity.roles.user M)
+        (has yen.kits.ai-harness-antigravity.roles.user U)
       ];
     };
 
-  # No user receives duplicate `ai-skills` kit memberships (prevents conflicting pack sets).
-  yen.invariants.unique-skills-membership =
+  # Any user receiving `ai-skills` must also have a harness (`ai-harness-claude` or `ai-harness-antigravity`).
+  yen.invariants.skills-require-harness =
+    { U }:
     {
-      A,
-      B,
-      U,
-    }:
-    {
-      bad = [
-        A
-        B
-      ];
+      message = "user with `ai-skills` must also have a harness (`ai-harness-claude` or `ai-harness-antigravity`)";
+      bad = U;
       pos = [
-        (parent A U)
-        (parent B U)
-        (has yen.kits.ai-skills.roles.user A)
-        (has yen.kits.ai-skills.roles.user B)
+        (has yen.kits.ai-skills.roles.user U)
       ];
-      when = [ (A.lt B) ];
-    };
-
-  # No user receives duplicate Claude Code harness renderers.
-  yen.invariants.unique-claude-harness =
-    {
-      A,
-      B,
-      U,
-    }:
-    {
-      bad = [
-        A
-        B
+      neg = [
+        (has yen.kits.ai-harness-claude.roles.user U)
+        (has yen.kits.ai-harness-antigravity.roles.user U)
       ];
-      pos = [
-        (parent A U)
-        (parent B U)
-        (has yen.kits.ai-harness-claude.roles.user A)
-        (has yen.kits.ai-harness-claude.roles.user B)
-      ];
-      when = [ (A.lt B) ];
     };
 }

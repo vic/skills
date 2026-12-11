@@ -25,13 +25,20 @@ let
     };
 in
 {
-  yen.kits.ai-rules-tools.roles.user = {
-    settings = {
-      enableProcessSafety = yen.types.opt yen.types.bool true;
-      enableNixEval = yen.types.opt yen.types.bool true;
-      enableCoreSkillsRule = yen.types.opt yen.types.bool true;
-      installMemoryTemplates = yen.types.opt yen.types.bool true;
+  yen.kits.ai-rules-tools = {
+    slots.agent-ext =
+      if yen.kinds ? user && yen.kinds.user.sinks ? agent-ext then
+        yen.types.opt yen.types.sink yen.kinds.user.sinks.agent-ext
+      else
+        yen.types.sink;
+    roles.user = {
+      settings = {
+        enableProcessSafety = yen.types.opt yen.types.bool true;
+        enableNixEval = yen.types.opt yen.types.bool true;
+        enableCoreSkillsRule = yen.types.opt yen.types.bool true;
+        installMemoryTemplates = yen.types.opt yen.types.bool true;
+      };
+      emit = { settings, slots, ... }: yen.emit slots.agent-ext (mkRecords settings);
     };
-    agent-ext = { settings, ... }: mkRecords settings;
   };
 }

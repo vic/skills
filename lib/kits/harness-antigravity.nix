@@ -4,15 +4,27 @@ let
   agyBattery = import ../batteries/antigravity.nix;
 in
 {
-  yen.kits.ai-harness-antigravity.roles.user = {
-    settings.enable = yen.types.opt yen.types.bool true;
-    homeManager =
-      { settings, sinks, ... }:
-      if settings.enable then
-        agyBattery.renderAntigravity {
-          from = yen.kinds.user.sinks.agent-ext;
-        } { inherit sinks; }
+  yen.kits.ai-harness-antigravity = {
+    slots.agent-ext =
+      if yen.kinds ? user && yen.kinds.user.sinks ? agent-ext then
+        yen.types.opt yen.types.sink yen.kinds.user.sinks.agent-ext
       else
-        { };
+        yen.types.sink;
+    roles.user = {
+      settings.enable = yen.types.opt yen.types.bool true;
+      homeManager =
+        {
+          settings,
+          slots,
+          sinks,
+          ...
+        }:
+        if settings.enable then
+          agyBattery.renderAntigravity {
+            from = slots.agent-ext;
+          } { inherit sinks; }
+        else
+          { };
+    };
   };
 }

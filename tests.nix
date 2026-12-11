@@ -79,7 +79,7 @@ let
     ];
   };
 
-  dupSkillsFleet = inputs.yen.eval {
+  missingHarnessFleet = inputs.yen.eval {
     args = { inherit inputs lib; };
     modules = [
       ./modules/fleet.nix
@@ -88,9 +88,76 @@ let
       (
         { yen, ... }:
         {
-          yen.user.dup = { };
-          yen.assemblies.s1 = yen.kits.ai-skills { user.at = yen.user.dup; };
-          yen.assemblies.s2 = yen.kits.ai-skills { user.at = yen.user.dup; };
+          yen.user.lone = { };
+          yen.assemblies.s1 = yen.kits.ai-skills { user.at = yen.user.lone; };
+        }
+      )
+    ];
+  };
+
+  fullStackDropFleet = inputs.yen.eval {
+    args = { inherit inputs lib; };
+    modules = [
+      ./modules/fleet.nix
+      ./lib/kits/full-stack.nix
+      (
+        { yen, ... }:
+        {
+          yen.user.broken = {
+            drop = [ yen.kits.ai-skills.roles.user ];
+          };
+          yen.assemblies.fs = yen.kits.ai-full-stack { user.at = yen.user.broken; };
+        }
+      )
+    ];
+  };
+
+  # Custom `.bind` onto a non-`user` kind sink (zero `modules/fleet.nix`, zero `yen.kinds.user`)!
+  customBindFleet = inputs.yen.eval {
+    args = { inherit inputs lib; };
+    modules = [
+      ./lib/kits/full-stack.nix
+      (
+        { yen, ... }:
+        {
+          yen.kinds.root.spawns.machine = _: yen.machine;
+          yen.kinds.machine.sinks = {
+            pool.reduce = yen.reduce.list;
+            homeManager = {
+              reduce = yen.reduce.merge;
+              into.out =
+                { machine, homeManager, ... }:
+                {
+                  machines.${machine.name} = homeManager;
+                };
+            };
+          };
+          yen.aspects.export-role-refs = {
+            at = yen.root;
+            out = {
+              skillsRoleRef = yen.kits.ai-skills.roles.user;
+              fullStackRoleRef = yen.kits.ai-full-stack.roles.user;
+            };
+          };
+          yen.relations.machineHasSkills =
+            { M }:
+            {
+              head = yen.relations.machineHasSkills M;
+              pos = [ (yen.facts.has yen.kits.ai-skills.roles.user M) ];
+            };
+          yen.queries.machineHasSkills = {
+            params.M = yen.kinds.machine;
+            answer = { M, result, ... }: result.check.why (yen.relations.machineHasSkills M) != [ ];
+          };
+          yen.machine.devbox = { };
+          yen.assemblies.dev-ai =
+            yen.kits.ai-full-stack.bind
+              {
+                agent-ext = yen.kinds.machine.sinks.pool;
+              }
+              {
+                user.at = yen.machine.devbox;
+              };
         }
       )
     ];
@@ -125,12 +192,37 @@ let
       (refHm.programs.claude-code.settings.permissions.defaultMode or null) == "acceptEdits";
     refAssemblyHasAntigravityMirror =
       refHm.home.file ? ".gemini/skills/pie" && refHm.home.file ? ".gemini/agents/ai-probe.md";
+    zeroMemberScopes =
+      !(b.any (s: s.kind == [ "_member" ] || b.match ".*_member.*" s.id != null) selfOut.yen.scopes)
+      && !(b.any (f: b.elem "_member" f) selfOut.yen.facts)
+      && !(b.any (
+        s: s.kind == [ "_member" ] || b.match ".*_member.*" s.id != null
+      ) customBindFleet.scopes)
+      && !(b.any (f: b.elem "_member" f) customBindFleet.facts);
+    directHasRoleOnUser =
+      (selfOut.yen.explain customBindFleet.out.skillsRoleRef "user:reference").active
+      && (selfOut.yen.explain customBindFleet.out.fullStackRoleRef "user:reference").active;
     minimalUserNoAntigravityCaught =
       !minimalBadFleet.ok
-      && b.any (v: v.invariant == "minimal-user-no-antigravity") minimalBadFleet.check.violations;
-    duplicateSkillsMembershipCaught =
-      !dupSkillsFleet.ok
-      && b.any (v: v.invariant == "unique-skills-membership") dupSkillsFleet.check.violations;
+      && b.any (
+        v: v.invariant == "minimal-user-no-antigravity" && b.isString (v.message or null)
+      ) minimalBadFleet.check.violations;
+    missingHarnessCaught =
+      !missingHarnessFleet.ok
+      && b.any (
+        v: v.invariant == "skills-require-harness" && b.isString (v.message or null)
+      ) missingHarnessFleet.check.violations;
+    fullStackDropMissingKitCaught =
+      !fullStackDropFleet.ok
+      && b.any (
+        v: v.invariant == "krole:ai-full-stack.user" && b.isString (v.message or null)
+      ) fullStackDropFleet.check.violations;
+    customBindWorksOnMachineKind =
+      customBindFleet.ok
+      && b.length (b.attrNames customBindFleet.out.machines.devbox.programs.claude-code.skills) == 49
+      && customBindFleet.out.machines.devbox.home.file ? ".gemini/skills/pie"
+      && (customBindFleet.explain customBindFleet.out.skillsRoleRef "machine:devbox").active
+      && customBindFleet.ask.machineHasSkills { M = "devbox"; };
   };
 
   failed = b.filter (k: !assertions.${k}) (b.attrNames assertions);
