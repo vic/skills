@@ -168,9 +168,9 @@ let
   refHm = selfOut.exampleHomeConfigs.reference;
 
   assertions = {
-    skillCountIs50 = b.length allSkills == 50;
+    skillCountIs51 = b.length allSkills == 51;
     packCountIs5 = b.length (b.attrNames catalog.skillPacks) == 5;
-    excludeWorks = b.length coreOnly == 15 && !(b.any (s: s.name == "jj") coreOnly);
+    excludeWorks = b.length coreOnly == 16 && !(b.any (s: s.name == "jj") coreOnly);
     agentCountIs21 = b.length allAgents == 21;
     agentPrefixApplied =
       sampleAgent.name == "ai-probe" && b.match ".*name: ai-probe.*" sampleAgent.text != null;
@@ -184,14 +184,16 @@ let
       .command != null;
     layersReducerRanks =
       layered.value.a == 2 && layered.value.nested.x == "override" && layered.value.nested.y == "kept";
-    refAssemblyHasAll50Skills = b.length (b.attrNames refHm.programs.claude-code.skills) == 50;
+    refAssemblyHasAll51Skills = b.length (b.attrNames refHm.programs.claude-code.skills) == 51;
     refAssemblyHasAll21Agents = b.length (b.attrNames refHm.programs.claude-code.agents) == 21;
     refAssemblyHas3Rules = b.length (b.attrNames refHm.programs.claude-code.rules) == 3;
     refAssemblyHasHooks = refHm.programs.claude-code.settings ? hooks;
     refAssemblyHasClaudeLayer =
       (refHm.programs.claude-code.settings.permissions.defaultMode or null) == "acceptEdits";
     refAssemblyHasAntigravityMirror =
-      refHm.home.file ? ".gemini/skills/pie" && refHm.home.file ? ".gemini/agents/ai-probe.md";
+      refHm.home.file ? ".gemini/skills/pie"
+      && refHm.home.file ? ".gemini/skills/token-cache"
+      && refHm.home.file ? ".gemini/agents/ai-probe.md";
     zeroMemberScopes =
       !(b.any (s: s.kind == [ "_member" ] || b.match ".*_member.*" s.id != null) selfOut.yen.scopes)
       && !(b.any (f: b.elem "_member" f) selfOut.yen.facts)
@@ -219,8 +221,9 @@ let
       ) fullStackDropFleet.check.violations;
     customBindWorksOnMachineKind =
       customBindFleet.ok
-      && b.length (b.attrNames customBindFleet.out.machines.devbox.programs.claude-code.skills) == 50
+      && b.length (b.attrNames customBindFleet.out.machines.devbox.programs.claude-code.skills) == 51
       && customBindFleet.out.machines.devbox.home.file ? ".gemini/skills/pie"
+      && customBindFleet.out.machines.devbox.home.file ? ".gemini/skills/token-cache"
       && (customBindFleet.explain customBindFleet.out.skillsRoleRef "machine:devbox").active
       && customBindFleet.ask.machineHasSkills { M = "devbox"; };
   };
