@@ -168,9 +168,9 @@ let
   refHm = selfOut.exampleHomeConfigs.reference;
 
   assertions = {
-    skillCountIs49 = b.length allSkills == 49;
+    skillCountIs50 = b.length allSkills == 50;
     packCountIs5 = b.length (b.attrNames catalog.skillPacks) == 5;
-    excludeWorks = b.length coreOnly == 14 && !(b.any (s: s.name == "jj") coreOnly);
+    excludeWorks = b.length coreOnly == 15 && !(b.any (s: s.name == "jj") coreOnly);
     agentCountIs21 = b.length allAgents == 21;
     agentPrefixApplied =
       sampleAgent.name == "ai-probe" && b.match ".*name: ai-probe.*" sampleAgent.text != null;
@@ -184,7 +184,7 @@ let
       .command != null;
     layersReducerRanks =
       layered.value.a == 2 && layered.value.nested.x == "override" && layered.value.nested.y == "kept";
-    refAssemblyHasAll49Skills = b.length (b.attrNames refHm.programs.claude-code.skills) == 49;
+    refAssemblyHasAll50Skills = b.length (b.attrNames refHm.programs.claude-code.skills) == 50;
     refAssemblyHasAll21Agents = b.length (b.attrNames refHm.programs.claude-code.agents) == 21;
     refAssemblyHas3Rules = b.length (b.attrNames refHm.programs.claude-code.rules) == 3;
     refAssemblyHasHooks = refHm.programs.claude-code.settings ? hooks;
@@ -219,7 +219,7 @@ let
       ) fullStackDropFleet.check.violations;
     customBindWorksOnMachineKind =
       customBindFleet.ok
-      && b.length (b.attrNames customBindFleet.out.machines.devbox.programs.claude-code.skills) == 49
+      && b.length (b.attrNames customBindFleet.out.machines.devbox.programs.claude-code.skills) == 50
       && customBindFleet.out.machines.devbox.home.file ? ".gemini/skills/pie"
       && (customBindFleet.explain customBindFleet.out.skillsRoleRef "machine:devbox").active
       && customBindFleet.ask.machineHasSkills { M = "devbox"; };
